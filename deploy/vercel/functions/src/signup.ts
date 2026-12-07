@@ -40,7 +40,7 @@ function signupMac(key: Buffer, value: string) {
   return createHmac('sha256', key).update(value).digest()
 }
 
-async function reserve(client: PoolClient, scope: string, maximum: number) {
+export async function reserve(client: PoolClient, scope: string, maximum: number) {
   const result = await client.query(`
     INSERT INTO public.signup_send_limits (scope_key, window_ends_at, sends)
     VALUES ($1, clock_timestamp() + interval '1 hour', 1)

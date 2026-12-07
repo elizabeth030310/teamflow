@@ -1,6 +1,7 @@
 export const dashboardHref = '#/'
 export const myTasksHref = '#/my-tasks'
 export const adminHref = '#/admin'
+export const myPageHref = '#/my-page'
 
 export const projectTabs = [
   { id: 'kanban', label: '칸반' },

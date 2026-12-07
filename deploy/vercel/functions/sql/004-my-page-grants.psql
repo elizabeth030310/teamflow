@@ -1,0 +1,7 @@
+BEGIN;
+GRANT UPDATE (name, email, task_notifications_enabled, task_notifications_since)
+    ON public.users TO :"app_role";
+GRANT UPDATE (owner_id) ON public.projects TO :"app_role";
+GRANT UPDATE (actor_name) ON public.task_activities TO :"app_role";
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.teamflow_email_changes TO :"app_role";
+COMMIT;

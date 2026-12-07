@@ -1,0 +1,73 @@
+.tf-my-page {
+  width: min(100%, 68rem);
+  display: grid;
+  gap: 1rem;
+  padding-block: clamp(1rem, 4vw, 3rem);
+}
+
+.tf-my-page h1,
+.tf-my-page h2,
+.tf-my-page p { margin: 0; }
+.tf-my-page h2 { font-size: 1.125rem; }
+.tf-my-page a, .tf-account a { color: var(--tf-blue); }
+
+.tf-my-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.tf-my-page section {
+  display: grid;
+  gap: .75rem;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius);
+  background: var(--tf-surface);
+}
+
+.tf-my-page dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .375rem 1rem;
+  margin: 0;
+}
+
+.tf-my-page dd { margin: 0; }
+.tf-my-page small, .tf-my-page dt { color: var(--tf-muted); }
+
+.tf-my-page ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tf-my-page li {
+  display: grid;
+  gap: .125rem;
+  padding-block: .5rem;
+  border-block-start: 1px solid var(--tf-border);
+}
+
+.tf-my-page form, .tf-my-page form label {
+  display: grid;
+  gap: .5rem;
+}
+
+.tf-my-page form > button { justify-self: start; }
+.tf-my-page form label.tf-my-check { display: flex; align-items: center; }
+.tf-my-page .tf-password-form {
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  border: 0;
+  padding: 0;
+}
+.tf-my-page .tf-my-percent { font-size: 2rem; line-height: 1.2; }
+.tf-my-page progress { width: 100%; accent-color: var(--tf-blue); }
+.tf-my-page .tf-my-danger { color: var(--tf-danger-text); }
+
+@media (max-width: 660px) {
+  .tf-my-grid { grid-template-columns: minmax(0, 1fr); }
+}

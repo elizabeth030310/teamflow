@@ -15,9 +15,9 @@ export function accountStatus(input: unknown): input is Status {
   return input === 'ACTIVE' || input === 'SUSPENDED' || input === 'WITHDRAWN'
 }
 
-async function lockActor(client: PoolClient, session: Buffer) {
-  const account = (await client.query<AccountRow>(`
-    SELECT id, role, account_status, access_revision FROM public.users
+export async function lockActor(client: PoolClient, session: Buffer) {
+  const account = (await client.query<PasswordRow>(`
+    SELECT id, role, account_status, access_revision, password, email FROM public.users
     WHERE id = (SELECT user_id FROM public.teamflow_sessions WHERE token_hash = $1) FOR UPDATE
   `, [session])).rows[0]
   if (account?.account_status !== 'ACTIVE') return

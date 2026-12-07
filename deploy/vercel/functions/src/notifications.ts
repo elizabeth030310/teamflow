@@ -7,7 +7,10 @@ const visible = `FROM public.notifications notification
   JOIN public.projects p ON p.id = COALESCE(task.project_id, invitation.project_id)
   WHERE notification.recipient_id = $1 AND (
     (invitation.id IS NOT NULL AND invitation.user_id = $1 AND invitation.status = 'PENDING')
-    OR (task.id IS NOT NULL AND ${projectAccess('p', '$1')})
+    OR (task.id IS NOT NULL AND ${projectAccess('p', '$1')} AND EXISTS (
+      SELECT 1 FROM public.users recipient WHERE recipient.id = $1 AND recipient.task_notifications_enabled
+      AND notification.created_at >= recipient.task_notifications_since
+    ))
   )`
 
 export async function generateDeadlines(db: Database, user: number | null = null) {
@@ -17,6 +20,7 @@ export async function generateDeadlines(db: Database, user: number | null = null
       CROSS JOIN (SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul')::date AS date) today
       CROSS JOIN LATERAL (SELECT COALESCE(task.assignee_id, p.owner_id) AS user_id) recipient
       JOIN public.users account ON account.id = recipient.user_id AND account.account_status = 'ACTIVE'
+        AND account.task_notifications_enabled
       WHERE ($1::bigint IS NULL OR recipient.user_id = $1) AND task.due_date <= today.date + 3
         AND task.status IN ('TODO', 'IN_PROGRESS') AND ${projectAccess('p', 'recipient.user_id')}
       ON CONFLICT (recipient_id, task_id, kind, due_date) DO NOTHING`, [user])

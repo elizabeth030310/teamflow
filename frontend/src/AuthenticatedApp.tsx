@@ -5,9 +5,12 @@ import type { FormEvent } from 'react'
 import App from './App'
 import AdminDashboard from './AdminDashboard'
 import AuthPage from './AuthPage'
+import MyPage from './MyPage'
 import ThemeSelect from './ThemeSelect'
 import type { User } from './authUser'
-import { adminHref, dashboardHref } from './workspaceRoute'
+import { adminHref, dashboardHref, myPageHref } from './workspaceRoute'
+
+const myPageEnabled = import.meta.env.VITE_TEAMFLOW_NODE_API === '1'
 
 function trackAccountHeader(header: HTMLElement | null) {
   if (!header) return
@@ -34,19 +37,22 @@ function AuthenticatedApp() {
   const [passwordError, setPasswordError] = useState('')
   const [loginNotice, setLoginNotice] = useState('')
   const [accountAction, setAccountAction] = useState<'logout' | 'password' | null>(null)
+  const [hash, setHash] = useState(() => window.location.hash)
+  const myPageOpen = myPageEnabled && hash === myPageHref
   const expireSession = useCallback(() => {
     setPasswordFormOpen(false)
     setPasswordError('')
     setUser(null)
   }, [])
   useEffect(() => {
-    if (!user) return
     function syncRoute() {
-      if (user?.role === 'ADMIN' && window.location.hash !== adminHref) {
+      if (user?.role === 'ADMIN' && window.location.hash !== adminHref &&
+          !(myPageEnabled && window.location.hash === myPageHref)) {
         window.history.replaceState(null, '', adminHref)
       } else if (user?.role === 'USER' && window.location.hash === adminHref) {
         window.location.replace(dashboardHref)
       }
+      setHash(window.location.hash)
     }
     syncRoute()
     window.addEventListener('hashchange', syncRoute)
@@ -184,29 +190,14 @@ function AuthenticatedApp() {
     }} />
   }
 
-  return (
-    <>
-      <header className="tf-app tf-account" ref={trackAccountHeader}>
-        <span><strong>{user.name}</strong>님, 환영합니다!</span>
-        <ThemeSelect />
-        <button
-          type="button"
-          aria-expanded={passwordFormOpen}
-          onClick={togglePasswordForm}
-          disabled={Boolean(accountAction)}
-        >
-          비밀번호 변경
-        </button>
-        <button type="button" onClick={handleLogout} disabled={Boolean(accountAction)}>로그아웃</button>
-        {error && <p className="tf-error" role="alert">{error}</p>}
-        {passwordFormOpen && (
+  const passwordForm = (
           <form
             className="tf-password-form"
             aria-labelledby="password-form-title"
             method="post"
             onSubmit={handlePasswordChange}
           >
-            <h2 id="password-form-title">비밀번호 변경</h2>
+            {!myPageOpen && <h2 id="password-form-title">비밀번호 변경</h2>}
             <div>
               <label htmlFor="current-password">현재 비밀번호</label>
               <input id="current-password" name="currentPassword" type="password"
@@ -228,12 +219,34 @@ function AuthenticatedApp() {
             {accountAction === 'password' && <p className="tf-status" role="status">비밀번호를 변경하는 중입니다.</p>}
             <div className="tf-actions">
               <button type="submit" className="tf-primary" disabled={Boolean(accountAction)}>변경하기</button>
-              <button type="button" onClick={togglePasswordForm} disabled={Boolean(accountAction)}>취소</button>
+              {!myPageOpen && <button type="button" onClick={togglePasswordForm} disabled={Boolean(accountAction)}>취소</button>}
             </div>
           </form>
+  )
+
+  return (
+    <>
+      <header className="tf-app tf-account" ref={trackAccountHeader}>
+        <span><strong>{user.name}</strong>님, 환영합니다!</span>
+        {myPageEnabled && (myPageOpen
+          ? <a href={user.role === 'ADMIN' ? adminHref : dashboardHref}>워크스페이스</a>
+          : <a href={myPageHref}>마이페이지</a>)}
+        {!myPageOpen && <ThemeSelect />}
+        {!myPageEnabled && (
+          <button type="button" aria-expanded={passwordFormOpen} onClick={togglePasswordForm}
+            disabled={Boolean(accountAction)}>비밀번호 변경</button>
         )}
+        <button type="button" onClick={handleLogout} disabled={Boolean(accountAction)}>로그아웃</button>
+        {error && <p className="tf-error" role="alert">{error}</p>}
+        {!myPageEnabled && passwordFormOpen && passwordForm}
       </header>
-      {user.role === 'ADMIN'
+      {myPageOpen ? <MyPage key={user.id} user={user} passwordForm={passwordForm}
+        onNameChange={(name) => setUser((current) => current && { ...current, name })}
+        onSessionExpired={expireSession} onAccountClosed={(notice) => {
+          setLoginNotice(notice)
+          expireSession()
+        }} />
+        : user.role === 'ADMIN'
         ? <AdminDashboard key={user.id} onSessionExpired={expireSession} />
         : <App key={user.id} userId={user.id} onSessionExpired={expireSession} />}
     </>

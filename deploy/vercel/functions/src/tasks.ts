@@ -172,8 +172,9 @@ export async function tasksApi(db: Database, method: string, path: string[], use
   requireThat(Object.hasOwn(input, 'assigneeId'), 400)
   requireThat(input.assigneeId === null || Number.isSafeInteger(input.assigneeId), 400)
   const assignee = input.assigneeId
-  if (assignee !== null) requireThat(await first(db, `SELECT 1 FROM public.projects p
-    WHERE p.id = $1 AND ${projectAccess('p', '$2')}`, [task.project_id, assignee]), 400)
+  if (assignee !== null) requireThat(await first(db, `SELECT 1 FROM public.projects p JOIN public.users account ON account.id = $2
+    WHERE p.id = $1 AND account.account_status = 'ACTIVE' AND ${projectAccess('p', '$2')} FOR SHARE OF account`,
+  [task.project_id, assignee]), 400)
   if ((task.assignee_id === null ? null : Number(task.assignee_id)) === assignee) return [200, taskShape(task)] as const
   const saved = await first(db, `UPDATE public.tasks SET assignee_id = $2 WHERE id = $1 RETURNING ${taskColumns}`, [identifier, assignee])
   await activity(db, task, user, 'TASK_ASSIGNEE_CHANGED', task.assignee_id, assignee)

@@ -171,7 +171,8 @@ export async function projectsApi(db: Database, method: string, path: string[], 
     requireThat(owner, 404)
     const members = await rows(db, `SELECT account.id AS user_id, account.name FROM public.users account
       JOIN public.project_members member ON member.user_id = account.id WHERE member.project_id = $1
-      AND member.status = 'ACCEPTED' ORDER BY member.id`, [project])
+      AND member.status = 'ACCEPTED' AND account.id <> $2
+      AND account.account_status <> 'WITHDRAWN' ORDER BY member.id`, [project, target.owner_id])
     return [200, [{ ...shape(owner, 'user_id'), role: 'OWNER' }, ...members.map(row => ({ ...shape(row, 'user_id'), role: 'MEMBER' }))]] as const
   }
   if (path.length === 2 && method === 'GET' && path[1] === 'activities') {
