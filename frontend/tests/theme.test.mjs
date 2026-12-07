@@ -6,6 +6,14 @@ import { runInNewContext } from 'node:vm'
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
 const bootstrap = html.match(/<script>([\s\S]*?)<\/script>/)?.[1]
 
+test('the theme selector is available in MyPage and absent from login and signup', () => {
+  const authPage = readFileSync(new URL('../src/AuthPage.tsx', import.meta.url), 'utf8')
+  const myPage = readFileSync(new URL('../src/MyPage.tsx', import.meta.url), 'utf8')
+
+  assert.doesNotMatch(authPage, /<ThemeSelect\b/)
+  assert.match(myPage, /<ThemeSelect\s*\/>/)
+})
+
 function runBootstrap(readTheme) {
   assert.ok(bootstrap)
   const dataset = {}
